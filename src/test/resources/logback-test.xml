@@ -48,9 +48,9 @@
 		</encoder>
 	</appender>
 
-	<root level="INFO">
+	<root level="OFF"/>
+
+	<logger name="com.pottedreminder.PottedReminderPlugin" level="DEBUG">
 		<appender-ref ref="STDOUT"/>
-		<appender-ref ref="FILE"/>
-	</root>
-	<logger name="com.pottedreminder" level="DEBUG" />
+	</logger>
 </configuration>

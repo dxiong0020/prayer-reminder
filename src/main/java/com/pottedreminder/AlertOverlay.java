@@ -6,14 +6,14 @@ import java.awt.*;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-public class PottedReminderOverlay extends Overlay
+public class AlertOverlay extends Overlay
 {
     private final PottedReminderPlugin plugin;
     private boolean flashState = false;
     private long lastFlash = 0;
 
     @Inject
-    public PottedReminderOverlay(PottedReminderPlugin plugin)
+    public AlertOverlay(PottedReminderPlugin plugin)
     {
         this.plugin = plugin;
         setPosition(OverlayPosition.DYNAMIC);
@@ -22,10 +22,19 @@ public class PottedReminderOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (plugin.isPotted())
+        boolean potted = plugin.isPotted();
+        boolean attackingCrab = plugin.playerIsAttackingStoneCrab();
+
+        if (potted && attackingCrab)
         {
+            plugin.setAlerted(false);
+            plugin.setNotified(false);
             return null;
         }
+
+        if (!potted) plugin.alertPlayer("YOU ARE NOT POTTED!!!");
+        if (!attackingCrab) plugin.alertPlayer("YOU ARE NOT ATTACKING CRAB");
+        plugin.setAlerted(true);
 
         long now = System.currentTimeMillis();
         if (now - lastFlash > 500)

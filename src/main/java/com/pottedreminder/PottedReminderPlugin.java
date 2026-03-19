@@ -1,18 +1,19 @@
 package com.pottedreminder;
 
-import com.google.inject.Provides;
 import javax.inject.Inject;
-import net.runelite.api.Client;
-import net.runelite.api.Skill;
+
+import net.runelite.api.*;
 import net.runelite.api.events.GameTick;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.client.Notifier;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
-import net.runelite.api.ChatMessageType;
-import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.client.ui.ClientUI;
+
+import java.util.Objects;
 
 @Slf4j
 @PluginDescriptor(
@@ -24,12 +25,19 @@ public class PottedReminderPlugin extends Plugin
 	private Client client;
 
 	@Inject
-	private PottedReminderOverlay overlay;
+	private AlertOverlay alertOverLay;
 
 	@Inject
 	private OverlayManager overlayManager;
 
-	private boolean potted = false;
+	@Inject
+	private Notifier notifier;
+
+	@Inject
+	private ClientUI clientUI;
+
+	private boolean alerted = false;
+	private boolean notified = false;
 
 	@Override
 	protected void startUp()
@@ -39,16 +47,7 @@ public class PottedReminderPlugin extends Plugin
 	@Override
 	protected void shutDown()
 	{
-		overlayManager.remove(overlay);
-	}
-
-	@Subscribe
-	public void onGameTick(GameTick tick)
-	{
-		int boosted = client.getBoostedSkillLevel(Skill.STRENGTH);
-		int base = client.getRealSkillLevel(Skill.STRENGTH);
-
-		potted = boosted > base;
+		overlayManager.remove(alertOverLay);
 	}
 
 	@Subscribe
@@ -56,16 +55,51 @@ public class PottedReminderPlugin extends Plugin
 	{
 		if (gameStateChanged.getGameState() == GameState.LOGGED_IN)
 		{
-			overlayManager.add(overlay);
-			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "", null);
+			overlayManager.add(alertOverLay);
+			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "Potted Reminder Plugin is turned on", null);
 		}
 	}
 
+	@Subscribe
+	public void onGameTick(GameTick tick)
+	{
+	}
+
+	public boolean playerIsAttackingStoneCrab()
+	{
+		Player player = client.getLocalPlayer();
+		if (!player.isInteracting()) return false;
+
+		Actor otherActor = client.getLocalPlayer().getInteracting();
+		return Objects.equals(otherActor.getName(), "Gemstone Crab");
+    }
+
 	public boolean isPotted()
 	{
-		if (!potted) {
-			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "YOU ARE NOT POTTED. EXP WASTED.", null);
+		int boosted = client.getBoostedSkillLevel(Skill.STRENGTH);
+		int base = client.getRealSkillLevel(Skill.STRENGTH);
+		return boosted > base;
+	}
+
+	public void alertPlayer(String message)
+	{
+		if (!alerted) {
+			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "ALERT PLUGIN", message, "ALERT PLUGIN");
 		}
-		return potted;
+
+		if (!clientUI.isFocused() && !notified) {
+			notifier.notify("ALERT!!!");
+			this.setNotified(true);
+		}
+	}
+
+	public void setAlerted(boolean isAlerted)
+	{
+		alerted = isAlerted;
+	}
+
+	public void setNotified(boolean isNotified)
+	{
+		notified = isNotified;
 	}
 }
