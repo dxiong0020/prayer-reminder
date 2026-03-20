@@ -1,4 +1,4 @@
-package com.pottedreminder;
+package com.gemstonecrab;
 
 import javax.inject.Inject;
 
@@ -17,9 +17,9 @@ import java.util.Objects;
 
 @Slf4j
 @PluginDescriptor(
-		name = "Potted Reminder"
+		name = "GemStone Crab Afk Plugin"
 )
-public class PottedReminderPlugin extends Plugin
+public class GemStoneCrabAfkPlugin extends Plugin
 {
 	@Inject
 	private Client client;

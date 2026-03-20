@@ -1,13 +1,13 @@
-package com.pottedreminder;
+package com.gemstonecrab;
 
 import net.runelite.client.RuneLite;
 import net.runelite.client.externalplugins.ExternalPluginManager;
 
-public class PottedReminderPluginTest
+public class GemStoneCrabAfkPluginTest
 {
 	public static void main(String[] args) throws Exception
 	{
-		ExternalPluginManager.loadBuiltin(PottedReminderPlugin.class);
+		ExternalPluginManager.loadBuiltin(GemStoneCrabAfkPlugin.class);
 		RuneLite.main(args);
 	}
 }

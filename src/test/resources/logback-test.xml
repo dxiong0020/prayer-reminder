@@ -50,7 +50,7 @@
 
 	<root level="OFF"/>
 
-	<logger name="com.pottedreminder.PottedReminderPlugin" level="DEBUG">
+	<logger name="com.gemstonecrab.GemStoneCrabAfkPlugin" level="DEBUG">
 		<appender-ref ref="STDOUT"/>
 	</logger>
 </configuration>

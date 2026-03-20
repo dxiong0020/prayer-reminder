@@ -1,4 +1,4 @@
-package com.pottedreminder;
+package com.gemstonecrab;
 
 import javax.inject.Inject;
 import java.awt.*;
@@ -8,12 +8,12 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 
 public class AlertOverlay extends Overlay
 {
-    private final PottedReminderPlugin plugin;
+    private final GemStoneCrabAfkPlugin plugin;
     private boolean flashState = false;
     private long lastFlash = 0;
 
     @Inject
-    public AlertOverlay(PottedReminderPlugin plugin)
+    public AlertOverlay(GemStoneCrabAfkPlugin plugin)
     {
         this.plugin = plugin;
         setPosition(OverlayPosition.DYNAMIC);
